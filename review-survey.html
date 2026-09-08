@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>やき鳥ナポレオン | ひとことアンケート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --charcoal: #1c1815;
+    --charcoal-2: #262019;
+    --ember: #d9662b;
+    --ember-dim: #a84f24;
+    --cream: #f2e9db;
+    --cream-dim: #c9bda9;
+    --ash: #4a4038;
+    --line: #3a322a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    min-height: 100%;
+  }
+  .app {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at top, rgba(217,102,43,0.09), transparent 55%),
+      var(--charcoal);
+  }
+  header { margin-bottom: 28px; }
+  .kicker {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    color: var(--ember);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+    color: var(--cream);
+  }
+  .lead {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--cream-dim);
+    margin: 0;
+  }
+  .steps-track {
+    display: flex;
+    gap: 5px;
+    margin: 22px 0 30px;
+  }
+  .steps-track i {
+    flex: 1;
+    height: 3px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .steps-track i span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--ember);
+    transition: width .35s ease;
+  }
+  .card {
+    display: none;
+    animation: rise .3s ease both;
+  }
+  .card.active { display: block; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .q-label {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin: 0 0 4px;
+  }
+  .q-sub {
+    font-size: 12.5px;
+    color: var(--cream-dim);
+    margin: 0 0 18px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--charcoal-2);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { transform: scale(0.99); }
+  .opt.selected {
+    border-color: var(--ember);
+    background: rgba(217,102,43,0.12);
+  }
+  .opt .mark {
+    width: 20px; height: 20px;
+    flex: none;
+    border-radius: 50%;
+    border: 1.5px solid var(--ash);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .opt.radio .mark { border-radius: 50%; }
+  .opt.check .mark { border-radius: 5px; }
+  .opt.selected .mark { border-color: var(--ember); background: var(--ember); }
+  .opt .mark::after {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--charcoal);
+    opacity: 0;
+  }
+  .opt.check .mark::after {
+    width: 10px; height: 6px;
+    border-radius: 0;
+    border-left: 2px solid var(--charcoal);
+    border-bottom: 2px solid var(--charcoal);
+    background: none;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+  .opt.selected .mark::after { opacity: 1; }
+  .opt-text { font-size: 15px; line-height: 1.5; }
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    background: var(--charcoal-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 14px 16px;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--ember); }
+  textarea::placeholder { color: var(--ash); }
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 15px;
+    border-radius: 10px;
+    border: none;
+    padding: 15px 18px;
+    cursor: pointer;
+  }
+  .btn-primary {
+    flex: 1;
+    background: var(--ember);
+    color: #1c1310;
+    font-weight: 700;
+  }
+  .btn-primary:disabled { background: var(--ash); color: var(--cream-dim); }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--cream-dim);
+  }
+  .skip {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--cream-dim);
+    text-decoration: underline;
+    margin-top: 14px;
+    cursor: pointer;
+  }
+  .preview-box {
+    background: var(--charcoal-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .preview-label {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--ember);
+    margin: 0 0 10px;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag {
+    font-size: 11.5px;
+    color: var(--cream-dim);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .final-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .btn-google {
+    background: var(--cream);
+    color: var(--charcoal);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    padding: 15px;
+  }
+  .copied-flag {
+    text-align: center;
+    font-size: 13px;
+    color: var(--ember);
+    height: 18px;
+    margin-top: -2px;
+  }
+  .thanks {
+    text-align: center;
+    padding: 40px 0;
+  }
+  .thanks .ember-icon {
+    font-size: 36px;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <p class="kicker">やき鳥ナポレオン</p>
+    <h1 id="headerTitle">本日はご来店<br>ありがとうございました</h1>
+    <p class="lead" id="headerLead">よろしければ、30秒ほどでGoogleクチコミの文章づくりにご協力ください。</p>
+  </header>
+
+  <div class="steps-track" id="stepsTrack"></div>
+
+  <!-- Step 1: visit frequency -->
+  <div class="card" data-step="1">
+    <p class="q-label">ご来店は今回が初めてですか？</p>
+    <div class="options" id="visitOptions"></div>
+    <div class="nav-row">
+      <button class="btn-primary" disabled id="next1">次へ</button>
+    </div>
+  </div>
+
+  <!-- Step 2: food -->
+  <div class="card" data-step="2">
+    <p class="q-label">今日、何を召し上がりましたか？</p>
+    <p class="q-sub">一番印象に残ったものを1つ選んでください</p>
+    <div class="options" id="foodOptions"></div>
+    <div class="nav-row">
+      <button class="btn-ghost" id="back2">戻る</button>
+      <button class="btn-primary" disabled id="next2">次へ</button>
+    </div>
+  </div>
+
+  <!-- Step 3: taste -->
+  <div class="card" data-step="3">
+    <p class="q-label">お味はいかがでしたか？</p>
+    <div class="options" id="tasteOptions"></div>
+    <div class="nav-row">
+      <button class="btn-ghost" id="back3">戻る</button>
+      <button class="btn-primary" disabled id="next3">次へ</button>
+    </div>
+  </div>
+
+  <!-- Step 4: good points -->
+  <div class="card" data-step="4">
+    <p class="q-label">良かった点は？</p>
+    <p class="q-sub">いくつでも選べます</p>
+    <div class="options" id="pointOptions"></div>
+    <div class="nav-row">
+      <button class="btn-ghost" id="back4">戻る</button>
+      <button class="btn-primary" disabled id="next4">次へ</button>
+    </div>
+  </div>
+
+  <!-- Step 5: improvement (optional) -->
+  <div class="card" data-step="5">
+    <p class="q-label">改善してほしい点があれば</p>
+    <p class="q-sub">なければ空欄のままで大丈夫です</p>
+    <textarea id="improveText" placeholder="例：もう少し席の間隔があると嬉しいです"></textarea>
+    <div class="nav-row">
+      <button class="btn-ghost" id="back5">戻る</button>
+      <button class="btn-primary" id="next5">文章を作成する</button>
+    </div>
+  </div>
+
+  <!-- Step 6: preview -->
+  <div class="card" data-step="6">
+    <p class="q-label">こんな文章になりました</p>
+    <p class="q-sub">気になるところは自由に書き直してください</p>
+    <div class="preview-box">
+      <p class="preview-label">クチコミ文章（編集できます）</p>
+      <textarea id="reviewText" style="min-height:160px;"></textarea>
+    </div>
+    <div class="final-actions">
+      <button class="btn-primary" id="copyBtn">この文章をコピーする</button>
+      <p class="copied-flag" id="copiedFlag"></p>
+      <a class="btn-google" id="googleBtn" href="#" target="_blank" rel="noopener">Googleのクチコミ画面を開く</a>
+      <button class="btn-ghost" id="back6">内容を選び直す</button>
+    </div>
+  </div>
+
+  <!-- Step 7: thanks -->
+  <div class="card" data-step="7">
+    <div class="thanks">
+      <div class="ember-icon">🔥</div>
+      <p class="q-label">ありがとうございました</p>
+      <p class="lead">またのご来店を、スタッフ一同お待ちしております。</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---- Config: this is where the restaurant-specific keywords live ----
+const FIXED_KEYWORDS = ["炭火焼き", "大山どり"];
+const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJhXGFt5bzGGARmg1I9aE-yPg";
+
+const FOOD_OPTIONS = ["骨付きもも肉", "手羽唐", "レバ刺し", "大人のポテトサラダ", "炭火焼鳥"];
+const TASTE_OPTIONS = ["とても美味しかった", "美味しかった"];
+const POINT_OPTIONS = ["味が美味しかった", "雰囲気が楽しかった", "居心地が良かった"];
+const VISIT_OPTIONS = ["初めて来店した", "何度か来ている"];
+
+const state = { visit: null, food: null, taste: null, points: [], improve: "" };
+let currentStep = 1;
+const totalSteps = 5; // progress bar only covers the input steps
+
+function renderTrack() {
+  const track = document.getElementById('stepsTrack');
+  track.innerHTML = '';
+  for (let i = 1; i <= totalSteps; i++) {
+    const i_el = document.createElement('i');
+    const span = document.createElement('span');
+    span.style.width = currentStep > i ? '100%' : (currentStep === i ? '50%' : '0%');
+    i_el.appendChild(span);
+    track.appendChild(i_el);
+  }
+}
+
+function showStep(n) {
+  document.querySelectorAll('.card').forEach(c => {
+    c.classList.toggle('active', Number(c.dataset.step) === n);
+  });
+  currentStep = n;
+  renderTrack();
+}
+
+function buildOptions(containerId, list, type, onPick) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  list.forEach(label => {
+    const div = document.createElement('div');
+    div.className = 'opt ' + type;
+    div.innerHTML = `<span class="mark"></span><span class="opt-text">${label}</span>`;
+    div.addEventListener('click', () => onPick(label, div));
+    container.appendChild(div);
+  });
+}
+
+// Step 1: visit frequency
+buildOptions('visitOptions', VISIT_OPTIONS, 'radio', (label, el) => {
+  state.visit = label;
+  document.querySelectorAll('#visitOptions .opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next1').disabled = false;
+});
+document.getElementById('next1').addEventListener('click', () => showStep(2));
+
+// Step 2: food
+buildOptions('foodOptions', FOOD_OPTIONS, 'radio', (label, el) => {
+  state.food = label;
+  document.querySelectorAll('#foodOptions .opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next2').disabled = false;
+});
+document.getElementById('back2').addEventListener('click', () => showStep(1));
+document.getElementById('next2').addEventListener('click', () => showStep(3));
+
+// Step 3: taste
+buildOptions('tasteOptions', TASTE_OPTIONS, 'radio', (label, el) => {
+  state.taste = label;
+  document.querySelectorAll('#tasteOptions .opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next3').disabled = false;
+});
+document.getElementById('back3').addEventListener('click', () => showStep(2));
+document.getElementById('next3').addEventListener('click', () => showStep(4));
+
+// Step 4: good points
+buildOptions('pointOptions', POINT_OPTIONS, 'check', (label, el) => {
+  const idx = state.points.indexOf(label);
+  if (idx === -1) { state.points.push(label); el.classList.add('selected'); }
+  else { state.points.splice(idx, 1); el.classList.remove('selected'); }
+  document.getElementById('next4').disabled = state.points.length === 0;
+});
+document.getElementById('back4').addEventListener('click', () => showStep(3));
+document.getElementById('next4').addEventListener('click', () => showStep(5));
+
+// Step 5: improvement
+document.getElementById('back5').addEventListener('click', () => showStep(4));
+document.getElementById('next5').addEventListener('click', () => {
+  state.improve = document.getElementById('improveText').value.trim();
+  document.getElementById('reviewText').value = generateReview(state);
+  showStep(6);
+});
+
+function generateReview(s) {
+  const parts = [];
+  if (s.visit === "初めて来店した") {
+    parts.push('今回初めて伺いました。');
+  } else if (s.visit === "何度か来ている") {
+    parts.push('何度か通っています。');
+  }
+  parts.push(`${s.food}をいただきました。`);
+  parts.push(`${FIXED_KEYWORDS[0]}のお店で、${FIXED_KEYWORDS[1]}を使っているのが特徴です。`);
+  parts.push(`${s.taste}です。`);
+  if (s.points.length) {
+    parts.push(`${s.points.join('、')}と感じました。`);
+  }
+  if (s.improve) {
+    parts.push(`強いて言えば、${s.improve}という点があると、もっと良いかなと思いました。`);
+  }
+  parts.push('また行きたいと思います。');
+  return parts.join('');
+}
+
+// Step 6: preview
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const ta = document.getElementById('reviewText');
+  const text = ta.value;
+  let success = false;
+
+  // Try the modern clipboard API first
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      success = true;
+    }
+  } catch (e) { success = false; }
+
+  // Fallback: select the text and use the legacy copy command
+  if (!success) {
+    try {
+      ta.removeAttribute('readonly');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      success = document.execCommand('copy');
+    } catch (e) { success = false; }
+  }
+
+  const flag = document.getElementById('copiedFlag');
+  if (success) {
+    flag.textContent = 'コピーしました。Googleの画面に貼り付けてください';
+  } else {
+    // Last resort: text is selected/highlighted so the person can copy manually (long-press → コピー)
+    ta.focus();
+    ta.select();
+    flag.textContent = '文章を選択しました。長押しして「コピー」を選んでください';
+  }
+});
+document.getElementById('googleBtn').addEventListener('click', () => {
+  document.getElementById('googleBtn').href = GOOGLE_REVIEW_URL;
+});
+document.getElementById('back6').addEventListener('click', () => showStep(5));
+
+showStep(1);
+</script>
+</body>
+</html>
